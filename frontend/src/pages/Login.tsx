@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PUBLIC_DEMO, userApi } from '../services/api';
-import { User, Mail, UserCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import Brand from '../components/Brand';
+import type { User } from '../types';
 
 interface LoginProps {
-  setUser: (user: any) => void;
+  setUser: (user: User) => void;
 }
 
 export default function Login({ setUser }: LoginProps) {
@@ -69,146 +71,89 @@ export default function Login({ setUser }: LoginProps) {
   };
   
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center px-4 relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
-      </div>
-
-      <div className="max-w-md w-full relative z-10">
-        {/* Logo and Title */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-purple-600 to-blue-600 rounded-2xl mb-4 shadow-2xl transform rotate-3 hover:rotate-6 transition-transform">
-            <Sparkles className="h-10 w-10 text-white" />
-          </div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-            CodeTest
+    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <section className="blueprint flex flex-col justify-center px-6 py-8 text-white sm:px-12 lg:px-16 lg:py-16 xl:px-24">
+        <div className="reveal mx-auto w-full max-w-xl">
+          <Brand />
+          <h1 className="mt-7 max-w-[14ch] text-[clamp(2.1rem,4.8vw,4.5rem)] font-bold leading-[1.03] tracking-tight lg:mt-12">
+            A workspace for competitive coding.
           </h1>
-          <p className="text-slate-400 mt-2">Real-time Coding Contest Platform</p>
-        </div>
-
-        {PUBLIC_DEMO ? (
-          <div className="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-8 text-center">
-            <h2 className="text-2xl font-bold text-white mb-3">Try CodeTest</h2>
-            <p className="text-slate-300 mb-6">Join a demo contest and test your solutions with a temporary guest session.</p>
-            {error && <p role="alert" className="text-red-400 mb-4">{error}</p>}
-            <button type="button" onClick={startGuestSession} disabled={loading}
-              className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-semibold disabled:opacity-50">
-              {loading ? 'Starting session…' : 'Continue as guest'}
-            </button>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-slate-300 lg:text-lg">
+            Join timed contests, check your solutions against sample cases, and see where you rank.
+          </p>
+          <div aria-hidden="true" className="reveal mt-10 hidden overflow-hidden rounded-2xl border border-white/15 bg-slate-950/50 shadow-2xl lg:block [--enter-delay:80ms]">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
+              <span className="font-mono text-xs text-slate-300">solution.py</span>
+              <span className="rounded-md bg-white/10 px-2 py-1 font-mono text-xs text-slate-200">Python 3</span>
+            </div>
+            <pre className="overflow-x-auto px-5 py-5 font-mono text-sm leading-7 text-slate-200"><code>
+              <span className="text-indigo-300">def</span>{' solve(numbers):\n    '}<span className="text-indigo-300">return</span>{' sum(numbers)'}
+            </code></pre>
+            <div className="flex items-center gap-2 border-t border-white/10 px-5 py-3.5 text-sm font-medium text-emerald-300">
+              <CheckCircle2 className="size-4" /> Sample test passed
+            </div>
           </div>
-        ) : (
-          <>
-        <div className="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-8">
-          <h2 className="text-2xl font-bold text-white mb-6 text-center">
-            {isRegister ? 'Create Account' : 'Welcome Back'}
+        </div>
+      </section>
+
+      <section className="flex items-center justify-center px-4 py-8 sm:px-8 lg:py-16">
+        <div className="panel reveal w-full max-w-md p-6 sm:p-9 [--enter-delay:60ms]">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {PUBLIC_DEMO ? 'Try CodeTest' : isRegister ? 'Create an account' : 'Welcome back'}
           </h2>
-          
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name Field - Only for Registration */}
-            {isRegister && (
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  <UserCircle className="inline h-4 w-4 mr-1" />
-                  Full Name
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all placeholder-slate-400"
-                  placeholder="Enter your full name"
-                  required={isRegister}
-                />
-              </div>
-            )}
-
-            {/* Username Field */}
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                <User className="inline h-4 w-4 mr-1" />
-                Username
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all placeholder-slate-400"
-                placeholder="Enter your username"
-                required
-              />
-            </div>
-            
-            {/* Email Field - Only for Registration */}
-            {isRegister && (
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  <Mail className="inline h-4 w-4 mr-1" />
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 bg-slate-700 border border-slate-600 text-white rounded-xl focus:outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-500/50 transition-all placeholder-slate-400"
-                  placeholder="Enter your email"
-                  required={isRegister}
-                />
-              </div>
-            )}
-            
-            {/* Error Message */}
-            {error && (
-              <div className="bg-red-500/20 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg text-sm">
-                {error}
-              </div>
-            )}
-            
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
-            >
-              {loading ? 'Processing...' : isRegister ? 'Create Account' : 'Login'}
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            {PUBLIC_DEMO ? 'Start a temporary guest session to try the coding contests.' :
+              isRegister ? 'Create a profile for your contest submissions and scores.' : 'Sign in with your CodeTest username.'}
+          </p>
+          {error && <p role="alert" className="mt-5 rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">{error}</p>}
+          {PUBLIC_DEMO ? (
+            <button type="button" onClick={startGuestSession} disabled={loading} className="button-primary mt-6 w-full">
+              {loading ? 'Starting session…' : 'Continue as guest'} <ArrowRight className="size-4" aria-hidden="true" />
             </button>
-          </form>
-          
-          {/* Toggle Login/Register */}
-          <div className="mt-6 text-center">
-            <span className="text-slate-400">
-              {isRegister ? 'Already have an account?' : "Don't have an account?"}
-            </span>
-            <button
-              onClick={() => {
-                setIsRegister(!isRegister);
-                setError('');
-                // Reset form fields
-                setUsername('');
-                setEmail('');
-                setFullName('');
-              }}
-              className="ml-2 text-purple-400 font-semibold hover:text-purple-300 hover:underline transition-colors"
-            >
-              {isRegister ? 'Login' : 'Register'}
-            </button>
-          </div>
-        </div>
-
-        {/* Demo Credentials Info */}
-        {!isRegister && (
-          <div className="mt-4 text-center">
-            <div className="inline-block px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg">
-              <p className="text-slate-400 text-sm">
-                Local demo accounts include ansh and ojasvi.
+          ) : (
+            <>
+              <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+                {isRegister && (
+                  <label className="block text-sm font-semibold">
+                    Full name
+                    <input className="field mt-1.5 font-normal" autoComplete="name" value={fullName}
+                      onChange={(event) => setFullName(event.target.value)} required />
+                  </label>
+                )}
+                <label className="block text-sm font-semibold">
+                  Username
+                  <input className="field mt-1.5 font-normal" autoComplete="username" value={username}
+                    onChange={(event) => setUsername(event.target.value)} required />
+                </label>
+                {isRegister && (
+                  <label className="block text-sm font-semibold">
+                    Email
+                    <input className="field mt-1.5 font-normal" type="email" autoComplete="email" value={email}
+                      onChange={(event) => setEmail(event.target.value)} required />
+                  </label>
+                )}
+                <button type="submit" disabled={loading} className="button-primary w-full">
+                  {loading ? 'Processing…' : isRegister ? 'Create account' : 'Sign in'}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </button>
+              </form>
+              <p className="mt-5 text-sm text-muted">
+                {isRegister ? 'Already have an account?' : 'New to CodeTest?'}{' '}
+                <button type="button" className="rounded text-brand underline-offset-4 hover:underline font-semibold" onClick={() => {
+                  setIsRegister(!isRegister);
+                  setError('');
+                  setUsername('');
+                  setEmail('');
+                  setFullName('');
+                }}>
+                  {isRegister ? 'Sign in' : 'Create an account'}
+                </button>
               </p>
-            </div>
-          </div>
-        )}
-          </>
-        )}
-      </div>
-    </div>
+              {!isRegister && <p className="mt-5 border-t border-line pt-4 text-xs leading-relaxed text-muted">Local demo accounts include <code>ansh</code> and <code>ojasvi</code>.</p>}
+            </>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }

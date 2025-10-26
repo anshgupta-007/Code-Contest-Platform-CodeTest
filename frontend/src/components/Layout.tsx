@@ -1,13 +1,17 @@
-import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { Rocket, Trophy, LogOut, User, Home } from 'lucide-react';
+import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, Trophy, LogOut, UserRound } from 'lucide-react';
+import type { User } from '../types';
+import Brand from './Brand';
 
 interface LayoutProps {
-  user: any;
-  setUser: (user: any) => void;
+  user: User | null;
+  setUser: (user: User | null) => void;
 }
 
 export default function Layout({ user, setUser }: LayoutProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const inContest = pathname.startsWith('/contest/') || pathname.startsWith('/problem/');
 
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -15,57 +19,43 @@ export default function Layout({ user, setUser }: LayoutProps) {
     navigate('/login');
   };
 
+  const navClass = (active: boolean) =>
+    `inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${
+      active ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-inset hover:text-ink'
+    }`;
+
   return (
-    <div className="min-h-screen bg-slate-950">
-      {/* Header */}
-      <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <Link to="/" className="flex items-center space-x-2 group">
-              <div className="bg-gradient-to-br from-purple-600 to-blue-600 p-2 rounded-lg group-hover:scale-110 transition-transform">
-                <Rocket className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                CodeTest
-              </span>
-            </Link>
-
-            {/* Navigation */}
-            <nav className="flex items-center space-x-2">
-              <Link to="/" className="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                <Home className="h-4 w-4" />
-                <span className="font-medium">Home</span>
-              </Link>
-              <Link to="/contests" className="flex items-center space-x-2 px-4 py-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-all">
-                <Trophy className="h-4 w-4" />
-                <span className="font-medium">Contests</span>
-              </Link>
-            </nav>
-
-            {/* User Menu */}
-            <div className="flex items-center space-x-3">
-              <div className="flex items-center space-x-2 px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg">
-                <div className="bg-gradient-to-br from-purple-500 to-blue-500 p-1.5 rounded-full">
-                  <User className="h-4 w-4 text-white" />
-                </div>
-                <span className="font-medium text-white">{user?.username || 'User'}</span>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center space-x-2 px-4 py-2 bg-red-500/20 text-red-400 border border-red-500/30 rounded-lg hover:bg-red-500/30 hover:border-red-500/50 transition-all"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="font-medium">Logout</span>
-              </button>
+    <div className="min-h-screen">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-[60] focus:bg-surface focus:p-3">
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
+        <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 px-4 sm:flex sm:min-h-16 sm:gap-7 sm:px-6 lg:px-8">
+          <Link to="/" className="my-2.5 w-fit rounded-lg" aria-label="CodeTest home"><Brand /></Link>
+          <nav aria-label="Main navigation" className="col-span-2 row-start-2 flex gap-1 pb-2 sm:pb-0">
+            <NavLink to="/" end className={({ isActive }) => navClass(isActive)}>
+              <LayoutDashboard className="size-4" aria-hidden="true" />
+              Dashboard
+            </NavLink>
+            <NavLink to="/contests" className={({ isActive }) => navClass(isActive || inContest)}>
+              <Trophy className="size-4" aria-hidden="true" />
+              Contests
+            </NavLink>
+          </nav>
+          <div className="col-start-2 row-start-1 flex min-w-0 items-center gap-3 sm:ml-auto">
+            <div className="hidden min-w-0 items-center gap-2 sm:flex">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-inset text-muted"><UserRound className="size-4" aria-hidden="true" /></span>
+              <span className="max-w-36 truncate text-sm font-medium">{user?.username}</span>
             </div>
+            <button type="button" onClick={handleLogout} className="button-secondary">
+              <LogOut className="size-4" aria-hidden="true" />
+              Sign out
+            </button>
           </div>
         </div>
       </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
+      <main id="main" tabIndex={-1} className="mx-auto max-w-7xl scroll-mt-32 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+        <div key={pathname} className="reveal"><Outlet /></div>
       </main>
     </div>
   );

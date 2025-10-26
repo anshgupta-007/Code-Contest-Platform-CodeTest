@@ -42,107 +42,75 @@ export default function ContestList() {
     
     if (now < start) return { 
       text: 'Upcoming', 
-      bgColor: 'bg-blue-500/20 border-blue-500/30 text-blue-400'
+      color: 'bg-brand-soft border-brand-line text-brand'
     };
     if (now > end) return { 
       text: 'Ended', 
-      bgColor: 'bg-slate-700 border-slate-600 text-slate-300'
+      color: 'bg-inset border-line text-muted'
     };
     return { 
       text: 'Active', 
-      bgColor: 'bg-green-500/20 border-green-500/30 text-green-400 animate-pulse'
+      color: 'bg-positive-soft border-positive-line text-positive'
     };
   };
   
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="text-center">
-          <Trophy className="h-12 w-12 text-purple-500 mb-4 mx-auto animate-pulse" />
-          <div className="text-slate-300">Loading contests...</div>
-        </div>
-      </div>
-    );
-  }
-  
-  if (error) {
-    return (
-      <div className="container mx-auto px-6 py-12">
-        <div className="bg-red-500/20 border border-red-500/30 rounded-lg p-6">
-          <h3 className="text-red-400 font-semibold mb-2">Error Loading Contests</h3>
-          <p className="text-red-300">{error}</p>
-          <button 
-            onClick={() => window.location.reload()}
-            className="mt-4 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-all"
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
-  
   return (
-    <div className="container mx-auto px-6 py-12">
-      <div className="mb-12 text-center">
-        <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-          Programming Contests
-        </h1>
-        <p className="text-xl text-slate-300">Join a contest, solve problems, and compare scores.</p>
-      </div>
-      
-      <div className="grid gap-6">
-        {contests.map((contest) => {
-          const status = getContestStatus(contest);
-          return (
-            <Link
-              key={contest.id}
-              to={`/contest/${contest.id}`}
-              className="group bg-slate-800 border border-slate-700 p-6 rounded-2xl shadow-xl hover:shadow-2xl transition-all hover:border-purple-500 transform hover:-translate-y-1"
-            >
-              <div className="flex justify-between items-start mb-6">
-                <div className="flex-1">
-                  <h2 className="text-2xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">
-                    {contest.title}
-                  </h2>
-                  <p className="text-slate-300">
-                    {contest.description}
-                  </p>
-                </div>
-                <div className="ml-4">
-                  <span className={`px-3 py-1.5 rounded-full text-xs font-semibold border ${status.bgColor}`}>
-                    {status.text}
+    <div className="space-y-6">
+      <section className="panel flex items-center gap-4 p-5 sm:gap-5 sm:p-8">
+        <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand sm:size-14">
+          <Trophy className="size-6" aria-hidden="true" />
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">Programming contests</h1>
+          <p className="mt-1.5 text-sm text-muted sm:text-base">Join a contest, solve problems, and compare scores.</p>
+        </div>
+      </section>
+
+      {loading && <p role="status" className="panel p-8 text-center text-sm text-muted">Loading contests…</p>}
+      {!loading && error && (
+        <div role="alert" className="rounded-xl border border-danger-line bg-danger-soft p-5 text-danger">
+          <h2 className="font-semibold">Could not load contests</h2>
+          <p className="mt-1 text-sm">{error}</p>
+          <button type="button" onClick={() => {
+            setError('');
+            setLoading(true);
+            void loadContests();
+          }} className="button-secondary mt-4">Try again</button>
+        </div>
+      )}
+      {!loading && !error && (contests.length ? (
+        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {contests.map((contest, index) => {
+            const status = getContestStatus(contest);
+            return (
+              <li key={contest.id} className="reveal" style={{ animationDelay: `${Math.min(index, 5) * 35}ms` }}>
+                <Link to={`/contest/${contest.id}`} className="panel interactive-card group flex h-full flex-col p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 className="text-lg font-semibold leading-snug group-hover:text-brand">{contest.title}</h2>
+                    <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${status.color}`}>
+                      {status.text}
+                    </span>
+                  </div>
+                  <p className="mb-5 mt-2 flex-1 text-sm leading-relaxed text-muted">{contest.description}</p>
+                  <dl className="space-y-2 border-t border-line py-4 text-xs text-muted">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="size-4 shrink-0" aria-hidden="true" />
+                      <dt className="font-semibold">Starts</dt><dd>{formatDateTime(contest.startTime)}</dd>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="size-4 shrink-0" aria-hidden="true" />
+                      <dt className="font-semibold">Ends</dt><dd>{formatDateTime(contest.endTime)}</dd>
+                    </div>
+                  </dl>
+                  <span className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-brand">
+                    View contest <ArrowRight className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
                   </span>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-6 text-sm text-slate-400">
-                  <div className="flex items-center space-x-2">
-                    <Calendar className="h-4 w-4" />
-                    <span>{formatDateTime(contest.startTime)}</span>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Clock className="h-4 w-4" />
-                    <span>{formatDateTime(contest.endTime)}</span>
-                  </div>
-                </div>
-                <div className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-medium transition-all">
-                  View Contest
-                  <ArrowRight className="inline ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </Link>
-          );
-        })}
-        
-        {contests.length === 0 && (
-          <div className="text-center py-12">
-            <Trophy className="h-16 w-16 text-slate-600 mx-auto mb-4" />
-            <p className="text-slate-400 text-lg">No contests available at the moment.</p>
-          </div>
-        )}
-      </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="panel p-8 text-center text-sm text-muted">No contests available at the moment.</p>)}
     </div>
   );
 }

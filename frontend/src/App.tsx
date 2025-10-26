@@ -8,11 +8,13 @@ import Contest from './pages/Contest';
 import ContestList from './pages/ContestList';
 import Problem from './pages/Problem';
 import { PUBLIC_DEMO, userApi } from './services/api';
+import { usePressFeedback } from './hooks/usePressFeedback';
 import type { User } from './types';
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  usePressFeedback();
 
   useEffect(() => {
     let active = true;
@@ -55,7 +57,7 @@ function App() {
     if (loading) {
       return (
         <div className="min-h-screen flex items-center justify-center">
-          <div className="text-xl text-gray-600">Loading...</div>
+          <p role="status" className="text-sm font-medium text-muted">Loading CodeTest…</p>
         </div>
       );
     }

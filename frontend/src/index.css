@@ -3,36 +3,98 @@
 @tailwind utilities;
 
 @layer base {
-  /* Use the dark background globally so overscroll/scrollbars match the app
-     and avoid white flashes when scrolling beyond the page content. */
-  html, body, #root {
-    height: 100%;
-    @apply bg-slate-950 text-slate-200;
+  html {
+    @apply bg-canvas text-ink;
   }
 
   body {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    margin: 0;
-    min-height: 100%;
+    @apply m-0 min-h-screen font-sans antialiased;
+  }
+
+  button, a, input, select, textarea {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+
+  ::selection {
+    @apply bg-brand-line text-ink;
   }
 }
 
 @layer components {
-  .btn-primary {
-    @apply bg-gradient-to-r from-primary-600 to-secondary-600 text-white
-      font-semibold py-3 px-6 rounded-xl hover:shadow-lg
-      transform transition-all duration-200 hover:-translate-y-0.5;
+  .panel {
+    @apply rounded-2xl border border-line bg-surface shadow-panel;
   }
 
-  .card {
-    @apply bg-white rounded-2xl shadow-sm hover:shadow-lg
-      transition-shadow duration-300;
+  .button-primary, .button-secondary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold
+      transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .input-field {
-    @apply w-full px-4 py-3 border-2 border-gray-200 rounded-xl
-      focus:outline-none focus:border-primary-500 focus:ring-4
-      focus:ring-primary-100 transition-all duration-200;
+  .button-primary {
+    @apply border-brand bg-brand text-white enabled:hover:border-brand-hover enabled:hover:bg-brand-hover;
+  }
+
+  a.button-primary:hover {
+    @apply border-brand-hover bg-brand-hover;
+  }
+
+  .button-secondary {
+    @apply border-line-strong bg-surface text-ink hover:border-brand hover:bg-brand-soft hover:text-brand;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-ink placeholder:text-muted;
+  }
+
+  .brand-mark {
+    @apply inline-grid size-9 shrink-0 place-items-center rounded-lg bg-brand text-white;
+  }
+
+  .interactive-card {
+    @apply transition-[border-color,box-shadow,transform] duration-200 hover:border-brand-line hover:shadow-panel;
+  }
+
+  .code-editor {
+    @apply block min-h-80 w-full resize-y rounded-xl border border-navy bg-navy p-4 font-mono text-base leading-relaxed text-slate-100 sm:text-sm
+      placeholder:text-slate-400 focus-visible:outline-offset-2;
+    tab-size: 4;
+  }
+
+  .blueprint {
+    background-color: #142341;
+    background-image:
+      radial-gradient(ellipse at 88% 8%, rgb(78 105 211 / .36), transparent 62%),
+      linear-gradient(rgb(203 213 255 / .07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(203 213 255 / .07) 1px, transparent 1px);
+    background-size: auto, 32px 32px, 32px 32px;
+  }
+
+  .reveal {
+    animation: appear 260ms cubic-bezier(.2, .65, .3, 1) backwards;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .interactive-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a.button-primary, a.button-secondary, [role="button"]):active:not(:disabled, [aria-disabled="true"]) {
+    scale: .965;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

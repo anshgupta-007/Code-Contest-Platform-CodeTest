@@ -1,15 +1,16 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Trophy, Code, Calendar, Zap, TrendingUp, Clock, Users, Target, Flame } from "lucide-react"
+import { Trophy, Code2, Calendar, Zap, Clock, Target, ArrowRight } from "lucide-react"
 import { useEffect, useState } from 'react';
 import { apiFetch, contestApi } from '../services/api';
 import { useStore } from '../store/useStore';
+import type { Contest, User } from '../types';
 
-const Home = ({ user }: { user: any }) => {
-  const [activeContestsList, setActiveContestsList] = useState<any[]>([]);
-  const [upcomingContests, setUpcomingContests] = useState<any[]>([]);
+const Home = ({ user }: { user: User | null }) => {
+  const [activeContestsList, setActiveContestsList] = useState<Contest[]>([]);
+  const [upcomingContests, setUpcomingContests] = useState<Contest[]>([]);
   const [joiningContest, setJoiningContest] = useState<number | null>(null);
   const [joinedStatus, setJoinedStatus] = useState<{ [key: number]: boolean }>({});
-  const [currentUserData, setCurrentUserData] = useState<any>(user);
+  const [currentUserData, setCurrentUserData] = useState(user);
   const navigate = useNavigate();
   const location = useLocation();
   const { joinContest } = useStore();
@@ -126,238 +127,97 @@ const Home = ({ user }: { user: any }) => {
   };
 
   const stats = [
-    {
-      icon: Trophy,
-      label: "Total Score",
-      value: currentUserData?.score || 0,
-      bgColor: "bg-gradient-to-br from-yellow-500/20 to-orange-500/20",
-      iconColor: "text-yellow-400",
-      borderColor: "border-yellow-500/30"
-    },
-    {
-      icon: Target,
-      label: "Problems Solved",
-      value: currentUserData?.problemsSolved || 0,
-      bgColor: "bg-gradient-to-br from-green-500/20 to-emerald-500/20",
-      iconColor: "text-green-400",
-      borderColor: "border-green-500/30"
-    },
-    {
-      icon: Zap,
-      label: "Active Contests",
-      value: activeContestsList.length,
-      bgColor: "bg-gradient-to-br from-blue-500/20 to-cyan-500/20",
-      iconColor: "text-blue-400",
-      borderColor: "border-blue-500/30"
-    }
+    { icon: Trophy, label: 'Total score', value: currentUserData?.score ?? 0 },
+    { icon: Target, label: 'Problems solved', value: currentUserData?.problemsSolved ?? 0 },
+    { icon: Zap, label: 'Active contests', value: activeContestsList.length },
   ];
-
-  const successRate = currentUserData?.problemsSolved > 0 
-    ? Math.round((currentUserData.problemsSolved / (currentUserData.problemsAttempted || currentUserData.problemsSolved)) * 100)
-    : 0;
 
   return (
     <div className="space-y-6">
-      {/* Welcome Header */}
-      <div className="bg-gradient-to-r from-green-600 to-yellow-600 rounded-2xl p-8 shadow-xl">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-white mb-2">
-              Welcome back, {user?.username || 'Coder'}! 👋
-            </h1>
-            <p className="text-blue-100 text-lg">
-              {activeContestsList.length > 0 
-                ? `${activeContestsList.length} active contest${activeContestsList.length > 1 ? 's' : ''} waiting for you`
-                : "Ready to solve some coding challenges?"}
-            </p>
-          </div>
-          <TrendingUp className="hidden md:block h-20 w-20 text-white/30" />
+      <section className="blueprint relative overflow-hidden rounded-2xl p-6 text-white sm:p-9 lg:p-11">
+        <div className="relative z-10 max-w-xl">
+          <p className="font-mono text-xs font-medium uppercase tracking-widest text-indigo-200">Contest dashboard</p>
+          <h1 className="mt-3 break-words text-3xl font-bold tracking-tight sm:text-5xl">
+            Welcome, {user?.guestToken ? 'guest' : user?.username || 'coder'}.
+          </h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-300 sm:text-base">
+            {activeContestsList.length > 0
+              ? `${activeContestsList.length} active contest${activeContestsList.length === 1 ? ' is' : 's are'} open for submissions.`
+              : 'Browse the contest schedule to find your next challenge.'}
+          </p>
+          <Link to="/contests" className="button-secondary mt-6">
+            Browse contests <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
-      </div>
+        <Code2 className="absolute right-[8%] top-1/2 hidden size-36 -translate-y-1/2 text-indigo-200/25 lg:block" strokeWidth={1} aria-hidden="true" />
+      </section>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {stats.map((stat, index) => (
-          <div
-            key={index}
-            className={`${stat.bgColor} border ${stat.borderColor} rounded-xl p-6 hover:shadow-lg transition-all hover:scale-105 bg-slate-800`}
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-slate-700/50 rounded-lg">
-                <stat.icon className={`h-8 w-8 ${stat.iconColor}`} />
-              </div>
-              <div>
-                <div className="text-3xl font-bold text-white">{stat.value}</div>
-                <div className="text-sm text-slate-300 font-medium">{stat.label}</div>
-              </div>
+      <dl className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+        {stats.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="panel flex items-center gap-4 p-4 sm:p-5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand"><Icon className="size-5" aria-hidden="true" /></span>
+            <div>
+              <dt className="text-sm font-medium text-muted">{label}</dt>
+              <dd className="text-2xl font-bold tabular-nums tracking-tight">{value}</dd>
             </div>
           </div>
         ))}
-      </div>
+      </dl>
 
-      {/* Main Content Grid */}
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Active Contests */}
-        <div className="lg:col-span-2">
-          <div className="bg-slate-800 border border-slate-700 rounded-xl shadow-xl p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                <Flame className="h-6 w-6 text-orange-500" />
-                Active Contests
-              </h2>
-              {activeContestsList.length > 0 && (
-                <span className="px-3 py-1 bg-green-500/20 text-green-400 text-sm font-semibold rounded-full border border-green-500/30">
-                  {activeContestsList.length} Live
-                </span>
-              )}
-            </div>
-            
-            <div className="space-y-4">
-              {activeContestsList.length > 0 ? (
-                activeContestsList.map((contest) => (
-                  <div
-                    key={contest.id}
-                    className="bg-slate-700/50 border-2 border-slate-600 rounded-lg p-5 hover:border-blue-500 hover:shadow-lg transition-all"
-                  >
-                    <div className="flex items-start justify-between gap-4 mb-4">
-                      <div>
-                        <h3 className="font-bold text-white text-lg mb-2">
-                          {contest.title}
-                        </h3>
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <Clock className="h-4 w-4" />
-                            <span>Ends: {new Date(contest.endTime).toLocaleString()}</span>
-                          </div>
-                          <div className="flex items-center gap-2 text-sm text-slate-300">
-                            <Code className="h-4 w-4" />
-                            <span>{contest.problems?.length || 0} problems available</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 px-3 py-1 bg-green-500/20 border border-green-500/30 rounded-full shrink-0">
-                        <div className="h-2 w-2 bg-green-400 rounded-full animate-pulse"></div>
-                        <span className="text-xs text-green-400 font-semibold">LIVE</span>
-                      </div>
-                    </div>
-                    
-                    {joinedStatus[contest.id] ? (
-                      <Link
-                        to={`/contest/${contest.id}`}
-                        className="block w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all text-center"
-                      >
-                        View Contest →
-                      </Link>
-                    ) : (
-                      <button
-                        onClick={() => handleJoinContest(contest.id)}
-                        disabled={joiningContest === contest.id || !user}
-                        className="w-full px-4 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                      >
-                        {joiningContest === contest.id ? 'Joining...' : 'Join Contest'}
-                      </button>
-                    )}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <section className="panel p-5 sm:p-6" aria-labelledby="active-contests">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="active-contests" className="text-xl font-bold tracking-tight">Active contests</h2>
+            {activeContestsList.length > 0 && (
+              <span className="rounded-full border border-positive-line bg-positive-soft px-2.5 py-1 text-xs font-semibold text-positive">
+                {activeContestsList.length} open
+              </span>
+            )}
+          </div>
+          {activeContestsList.length ? (
+            <ul className="divide-y divide-line">
+              {activeContestsList.map((contest) => (
+                <li key={contest.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-semibold">{contest.title}</h3>
+                    <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+                      <Clock className="size-4 shrink-0" aria-hidden="true" />
+                      Ends {new Date(contest.endTime).toLocaleString()}
+                    </p>
                   </div>
-                ))
-              ) : (
-                <div className="text-center py-12">
-                  <Zap className="h-16 w-16 text-slate-600 mx-auto mb-4" />
-                  <p className="text-slate-400 text-lg mb-4">No active contests right now</p>
-                  <Link
-                    to="/contests"
-                    className="inline-block px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all"
-                  >
-                    Browse All Contests →
-                  </Link>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Upcoming Contests */}
-          <div className="bg-slate-800 border border-slate-700 rounded-xl shadow-xl p-6">
-            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-purple-400" />
-              Upcoming Contests
-            </h2>
-            
-            <div className="space-y-3">
-              {upcomingContests.length > 0 ? (
-                <>
-                  {upcomingContests.map((contest) => (
-                    <Link
-                      key={contest.id}
-                      to={`/contest/${contest.id}`}
-                      className="block p-4 bg-slate-700/50 rounded-lg border border-slate-600 hover:border-purple-500 hover:shadow-lg transition-all"
-                    >
-                      <div className="font-semibold text-white text-sm mb-2">
-                        {contest.title}
-                      </div>
-                      <div className="text-xs text-slate-400 space-y-1">
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          {new Date(contest.startTime).toLocaleString()}
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Code className="h-3 w-3" />
-                          {contest.problems?.length || 0} problems
-                        </div>
-                      </div>
+                  {joinedStatus[contest.id] ? (
+                    <Link to={`/contest/${contest.id}`} className="button-secondary">
+                      View contest <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
-                  ))}
-                  
-                  <Link
-                    to="/contests"
-                    className="block w-full p-3 bg-slate-700/30 hover:bg-slate-700/50 border border-slate-600 hover:border-slate-500 rounded-lg transition-all text-center"
-                  >
-                    <span className="text-sm font-semibold text-slate-300">
-                      View All Contests →
-                    </span>
-                  </Link>
-                </>
-              ) : (
-                <div className="text-center py-6">
-                  <Calendar className="h-10 w-10 text-slate-600 mx-auto mb-2" />
-                  <p className="text-slate-400 text-sm">No upcoming contests</p>
-                </div>
-              )}
-            </div>
-          </div>
+                  ) : (
+                    <button type="button" onClick={() => handleJoinContest(contest.id)}
+                      disabled={joiningContest === contest.id || !user} className="button-primary">
+                      {joiningContest === contest.id ? 'Joining…' : 'Join contest'}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : <p className="py-5 text-sm text-muted">No active contests right now.</p>}
+        </section>
 
-          {/* Progress Stats */}
-          <div className="bg-slate-800 border border-slate-700 rounded-xl shadow-xl p-6">
-            <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <Users className="h-5 w-5 text-blue-400" />
-              Your Progress
-            </h2>
-            
-            <div className="space-y-4">
-              <div className="p-4 bg-gradient-to-br from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg">
-                <div className="text-xs text-slate-400 mb-1 font-medium uppercase">Success Rate</div>
-                <div className="text-3xl font-bold text-white mb-3">{successRate}%</div>
-                <div className="w-full bg-slate-700 rounded-full h-2">
-                  <div 
-                    className="bg-gradient-to-r from-green-500 to-emerald-500 h-2 rounded-full transition-all duration-500" 
-                    style={{width: `${successRate}%`}}
-                  ></div>
-                </div>
-              </div>
-              
-              <div className="p-4 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 border border-yellow-500/30 rounded-lg">
-                <div className="text-xs text-slate-400 mb-1 font-medium uppercase">Global Rank</div>
-                <div className="text-3xl font-bold text-white">#1</div>
-              </div>
-              
-              <div className="p-4 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30 rounded-lg">
-                <div className="text-xs text-slate-400 mb-1 font-medium uppercase">Contests Joined</div>
-                <div className="text-3xl font-bold text-white">0</div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <section className="panel p-5 sm:p-6" aria-labelledby="upcoming-contests">
+          <h2 id="upcoming-contests" className="mb-4 flex items-center gap-2 text-xl font-bold tracking-tight">
+            <Calendar className="size-5 text-brand" aria-hidden="true" /> Upcoming contests
+          </h2>
+          {upcomingContests.length ? (
+            <ul className="space-y-2">
+              {upcomingContests.map((contest) => (
+                <li key={contest.id}>
+                  <Link to={`/contest/${contest.id}`} className="interactive-card block rounded-lg border border-line bg-inset p-3.5">
+                    <span className="font-semibold">{contest.title}</span>
+                    <span className="mt-1 block text-xs text-muted">{new Date(contest.startTime).toLocaleString()}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="text-sm text-muted">No upcoming contests.</p>}
+        </section>
       </div>
     </div>
   );
