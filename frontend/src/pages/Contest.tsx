@@ -14,7 +14,7 @@ import {
   XCircle,
   AlertCircle
 } from 'lucide-react';
-import { contestApi } from '../services/api';
+import { apiFetch, contestApi } from '../services/api';
 import { useStore } from '../store/useStore';
 import type { Contest as ContestType } from '../types';
 
@@ -46,7 +46,7 @@ interface UserSubmission {
 
 export default function Contest({ user }: { user: any }) {
   const { id } = useParams<{ id: string }>();
-  const { isContestJoined, joinContest } = useStore();
+  const { joinContest } = useStore();
   
   // Component state
   const [contest, setContest] = useState<ContestType | null>(null);
@@ -56,7 +56,6 @@ export default function Contest({ user }: { user: any }) {
   const [activeTab, setActiveTab] = useState<'problems' | 'leaderboard' | 'submissions'>('problems');
   const [joining, setJoining] = useState(false);
   const [hasJoined, setHasJoined] = useState(false);
-  const [checkingJoinStatus, setCheckingJoinStatus] = useState(true);
   const [userSubmissions, setUserSubmissions] = useState<UserSubmission[]>([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<UserSubmission | null>(null);
@@ -66,8 +65,6 @@ export default function Contest({ user }: { user: any }) {
       loadContestData(parseInt(id));
       if (user) {
         checkJoinStatus(parseInt(id), user.id);
-      } else {
-        setCheckingJoinStatus(false);
       }
     }
   }, [id, user]);
@@ -120,7 +117,7 @@ export default function Contest({ user }: { user: any }) {
   const loadUserSubmissions = async (contestId: number, userId: number) => {
     setLoadingSubmissions(true);
     try {
-      const response = await fetch(`http://localhost:8080/api/submissions/user/${userId}/contest/${contestId}`);
+      const response = await apiFetch(`/submissions/user/${userId}/contest/${contestId}`);
       if (response.ok) {
         const submissions = await response.json();
         // Filter out test runs and enrich with problem titles and points
@@ -145,15 +142,13 @@ export default function Contest({ user }: { user: any }) {
 
   const checkJoinStatus = async (contestId: number, userId: number) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/contests/${contestId}/participants/${userId}`);
+      const response = await apiFetch(`/contests/${contestId}/participants/${userId}`);
       if (response.ok) {
         const joined = await response.json();
         setHasJoined(joined);
       }
     } catch (err) {
       console.error('Error checking join status:', err);
-    } finally {
-      setCheckingJoinStatus(false);
     }
   };
   
@@ -179,7 +174,7 @@ export default function Contest({ user }: { user: any }) {
       loadLeaderboard(contest.id);
     } catch (err: any) {
       console.error('Join contest error:', err);
-      setError(err.response?.data || err.message || 'Failed to join contest');
+      setError((typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) || err.message || 'Failed to join contest');
     } finally {
       setJoining(false);
     }

@@ -1,4 +1,4 @@
-# Multi-language executor Docker image for Shodh-a-Code platform
+# Multi-language executor Docker image for CodeTest platform
 FROM ubuntu:22.04
 
 # Prevent interactive prompts during installation

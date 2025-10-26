@@ -8,11 +8,11 @@
 		<version>3.5.5</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.shodhacode</groupId>
-	<artifactId>contest</artifactId>
+	<groupId>com.codetest</groupId>
+	<artifactId>codetest</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>contest</name>
-	<description>Shodh-A-Code Contest Platform</description>
+	<name>CodeTest</name>
+	<description>CodeTest coding contest platform</description>
 	<url/>
     <properties>
         <java.version>17</java.version>

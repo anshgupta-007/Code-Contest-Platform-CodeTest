@@ -1,10 +1,10 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Clock, Database, ChevronRight, Play, Send, CheckCircle, XCircle, AlertCircle, Loader, Trophy, ArrowLeft, FileText } from 'lucide-react';
-import { contestApi, submissionApi } from '../services/api';
+import { apiFetch, contestApi, submissionApi } from '../services/api';
 import { useStore } from '../store/useStore';
 import Leaderboard from '../components/Leaderboard';
-import type { Problem as ProblemType, ProgrammingLanguage, SubmissionResponse, Contest } from '../types';
+import type { Problem as ProblemType, ProgrammingLanguage, Contest } from '../types';
 
 export default function Problem({ user }: { user: any }) {
   const { id } = useParams<{ id: string }>();
@@ -18,9 +18,8 @@ export default function Problem({ user }: { user: any }) {
   const [submissionResult, setSubmissionResult] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [pollingStatus, setPollingStatus] = useState(false);
   const [activeTab, setActiveTab] = useState<'problem' | 'leaderboard'>('problem');
-  const pollingIntervalRef = useRef<NodeJS.Timer | null>(null);
+  const pollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const { selectedLanguage, setSelectedLanguage } = useStore();
 
@@ -143,7 +142,7 @@ rl.on('line', (line) => {
       
       if (contestFound) {
         // Now fetch the full problem details from the problems endpoint
-        const response = await fetch(`http://localhost:8080/api/problems/${problemId}`);
+        const response = await apiFetch(`/problems/${problemId}`);
         if (response.ok) {
           const problemData = await response.json();
           // Map sampleTestCases to testCases for compatibility
@@ -195,7 +194,7 @@ rl.on('line', (line) => {
       // Start polling for submission status
       startPollingSubmissionStatus(result.submissionId);
     } catch (err: any) {
-      const errorMessage = err.response?.data || err.message || 'Failed to run code';
+      const errorMessage = (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) || err.message || 'Failed to run code';
       setError(errorMessage);
       console.error(err);
       setSubmitting(false);
@@ -223,7 +222,7 @@ rl.on('line', (line) => {
       // Start polling for submission status
       startPollingSubmissionStatus(result.submissionId);
     } catch (err: any) {
-      const errorMessage = err.response?.data || err.message || 'Failed to submit code';
+      const errorMessage = (typeof err.response?.data === 'string' ? err.response.data : err.response?.data?.message) || err.message || 'Failed to submit code';
       setError(errorMessage);
       console.error(err);
       setSubmitting(false);
@@ -231,7 +230,6 @@ rl.on('line', (line) => {
   };
   
   const startPollingSubmissionStatus = (submissionId: string) => {
-    setPollingStatus(true);
     
     // Clear any existing polling interval
     if (pollingIntervalRef.current) {
@@ -249,7 +247,7 @@ rl.on('line', (line) => {
   
   const fetchSubmissionStatus = async (submissionId: string) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/submissions/${submissionId}`);
+      const response = await apiFetch(`/submissions/${submissionId}`);
       if (!response.ok) throw new Error('Failed to fetch submission status');
       
       const submission = await response.json();
@@ -266,7 +264,6 @@ rl.on('line', (line) => {
           clearInterval(pollingIntervalRef.current);
           pollingIntervalRef.current = null;
         }
-        setPollingStatus(false);
         setSubmitting(false);
       }
     } catch (err) {

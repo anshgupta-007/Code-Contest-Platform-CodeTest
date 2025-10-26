@@ -1,5 +1,5 @@
 import { Outlet, Link, useNavigate } from 'react-router-dom';
-import { Rocket, Trophy, Code, LogOut, User, Home } from 'lucide-react';
+import { Rocket, Trophy, LogOut, User, Home } from 'lucide-react';
 
 interface LayoutProps {
   user: any;
@@ -27,7 +27,7 @@ export default function Layout({ user, setUser }: LayoutProps) {
                 <Rocket className="h-5 w-5 text-white" />
               </div>
               <span className="text-xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-                Shodh-a-Code
+                CodeTest
               </span>
             </Link>
 

@@ -1,180 +1,48 @@
-# Shodh-a-Code Contest Platform
+# CodeTest
 
-Shodh-a-Code is a full-stack competitive programming platform that enables users to participate in coding contests, submit solutions in multiple languages, and compete on live leaderboards. Built with Spring Boot and React, it features secure Docker-based code execution with real-time feedback.
+CodeTest is a competitive programming platform for timed contests. Join a contest, solve problems in the browser, and see how your submissions rank on the leaderboard.
 
-## ✨ Key Highlights
+## What you can do
 
-🏆 Live Contests - Active and ended contests with time-based access control
-💻 Multi-Language Support - Java, Python3, C++, and JavaScript execution
-🔒 Secure Execution - Isolated Docker containers with resource limits
-📊 Real-time Leaderboard - Auto-refreshing rankings every 15 seconds
-⚡ Async Processing - Non-blocking submission handling with 2-second polling
-🎯 Smart Testing - Run code against samples before final submission
+- Browse active and past contests and join an active contest.
+- Write solutions in Java, Python 3, C++, or JavaScript.
+- Select **Run Code** to check the visible sample cases without changing your score.
+- Select **Submit** to check the entire test suite. Results include a verdict, tests passed, and contest points.
+- Review your submissions and follow the contest leaderboard.
 
----
+## Run locally
 
-## 🎯 Features
+You'll need Docker with Docker Compose. Clone the repository, then start all three services from its root.
 
-### Contest Management
-- **Active Contests**: Join and participate in live coding challenges
-- **Contest History**: View ended contests with read-only access
-- **Time Controls**: Automatic contest state management based on start/end times
-- **Participant Tracking**: Real-time count of joined users
-
-### Code Editor & Execution
-- **4 Programming Languages**: Java, Python3, C++, JavaScript
-- **Pre-loaded Templates**: Language-specific boilerplate code
-- **Dual Submission Modes**:
-  - **Run Code**: Test against sample cases only (no scoring)
-  - **Submit**: Test against all cases (sample + hidden) with scoring
-- **Real-time Feedback**: Live status updates every 2 seconds
-
-### Scoring & Rankings
-- **Live Leaderboard**: Auto-refreshing when viewing (15s intervals)
-- **Contest-specific Scores**: Separate rankings per contest
-- **Global Statistics**: Total score and problems solved across all contests
-- **Detailed Metrics**: Execution time, test cases passed, error messages
-
-### Submission Status Types
-- ✅ **ACCEPTED** - All test cases passed
-- ⚠️ **PARTIALLY_ACCEPTED** - Some cases passed
-- ❌ **WRONG_ANSWER** - Output mismatch
-- ⏱️ **TIME_LIMIT_EXCEEDED** - Execution timeout
-- 🔨 **COMPILATION_ERROR** - Syntax issues
-- 💥 **RUNTIME_ERROR** - Execution crash
-
----
-
-## 🏗️ Architecture
-
-### Tech Stack
-
-**Backend**
-- Spring Boot 3.2
-- Java 17
-- H2 Database (In-memory)
-- JPA/Hibernate
-- Docker Java API
-
-**Frontend**
-- React 18
-- TypeScript 5.0
-- Vite
-- Zustand (State Management)
-- TailwindCSS
-- React Router
-
-**Infrastructure**
-- Docker for code execution
-- Multi-runtime container (Java, Python, C++, Node.js)
-
-### System Design
-```
-┌─────────────┐     REST API      ┌──────────────┐
-│   React     │ ◄────────────────► │ Spring Boot  │
-│  Frontend   │   JSON Responses   │   Backend    │
-└─────────────┘                    └──────────────┘
-                                          │
-                                          ▼
-                                   ┌──────────────┐
-                                   │  Submission  │
-                                   │    Queue     │
-                                   └──────────────┘
-                                          │
-                                          ▼
-                                   ┌──────────────┐
-                                   │    Docker    │
-                                   │  Containers  │
-                                   └──────────────┘
+```sh
+git clone https://github.com/anshgupta-007/Code-Contest-Platform-CodeTest.git
+cd Code-Contest-Platform-CodeTest
+docker compose up --build
 ```
 
-### Code Execution Flow
-1. User submits code through React frontend
-2. Backend validates and queues submission
-3. Async executor creates isolated Docker container
-4. Code runs with resource limits (CPU, memory, time)
-5. Output compared against test cases
-6. Results stored and sent back to frontend
-7. Frontend polls for status updates
+Open [the frontend](http://localhost:5173) and enter `ansh` to use a seeded local account. The [API health endpoint](http://localhost:8080/api/health) returns `{"status":"UP"}` once the backend starts. Stop the services with `docker compose down`.
 
----
+For development without Compose, build the executor image with `docker build -t codetest-executor backend/docker/executor`, then run the backend with `./mvnw spring-boot:run` from `backend/contest` and the frontend with `npm ci` followed by `npm run dev` from `frontend`. This path requires JDK 17, Node.js 22.12 or later, and a local Docker daemon.
 
-## 🚀 Installation
+## Architecture
 
-### Prerequisites
-Ensure you have the following installed:
-- **Java 17+** - [Download](https://adoptium.net/)
-- **Node.js 18+** - [Download](https://nodejs.org/)
-- **Docker Desktop** - [Download](https://www.docker.com/products/docker-desktop)
-- **Maven 3.6+** - [Download](https://maven.apache.org/download.cgi)
+| Component | Implementation |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| API and scoring | Spring Boot, Java 17, Spring Data JPA |
+| Demo data | In-memory H2 with seeded contests, problems, and test cases |
+| Local judge | Docker containers with network access disabled |
+| Hosted judge | Vercel Sandbox with network access disabled during user code execution |
 
-### Step 1: Clone Repository
-```bash
-git clone https://github.com/anshgupta-007/Shodh-Code-Platform
-cd shodh-a-code
-```
+The API queues each submission. The judge runs the selected cases, and the API compares the results to the expected output and updates the submission. The frontend polls the API for the result.
 
-### Step 2: Build Docker Executor Image
-```bash
-cd backend/docker/executor
-docker build -t shodhacode-executor .
-```
-This creates a container with all language runtimes (Java, Python3, C++, Node.js).
+## Deploy a public demo
 
-### Step 3: Start Backend Server
-```bash
-cd backend/contest
-mvn clean install
-mvn spring-boot:run
-```
-Backend runs on `http://localhost:8080`
+1. Create a Render web service from [`render.yaml`](render.yaml). It builds the Spring Boot API and checks `/api/health`.
+2. Create a Vercel project with `frontend` as its root. Set `VITE_API_URL` to the Render service URL followed by `/api`, and set `VITE_PUBLIC_DEMO=true`.
+3. Generate a shared random secret and add it as `CODETEST_JUDGE_SECRET` on both services. Enable Vercel OIDC for the sandbox function.
+4. On Render, set `CODETEST_ALLOWED_ORIGINS` to the Vercel site origin and `CODETEST_JUDGE_URL` to its full `/api/judge` URL. Use the production Vercel domain for both values.
 
-### Step 4: Start Frontend Application
-```bash
-cd frontend
-npm install
-npm run dev
-```
-Frontend runs on `http://localhost:5173`
+Guests can test the app without providing an email address. Guest sessions, submissions, and scores reset when the Render service restarts. The hosted demo uses a bounded queue and an hourly execution limit. Java and C++ install compiler dependencies before their first command in a new sandbox. For faster startup, set `CODETEST_TOOLCHAIN_SNAPSHOT_ID` on Vercel to a sandbox snapshot containing both compilers.
 
-### Step 5: Access Application
-1. Open browser to `http://localhost:5173`
-2. Enter any username to login (e.g., "ansh", "ojasvi", or create your own)
-3. Start solving problems! 🎉
-
----
-
-## 📁 Project Structure
-```
-shodh-a-code/
-├── backend/
-│   ├── contest/              # Spring Boot application
-│   │   ├── src/
-│   │   │   ├── main/
-│   │   │   │   ├── java/
-│   │   │   │   │   └── com/shodhacode/
-│   │   │   │   │       ├── controller/
-│   │   │   │   │       ├── service/
-│   │   │   │   │       ├── repository/
-│   │   │   │   │       ├── entity/
-│   │   │   │   │       └── dto/
-│   │   │   │   └── resources/
-│   │   │   └── test/
-│   │   └── pom.xml
-│   └── docker/
-│       └── executor/
-│           └── Dockerfile    # Multi-language runtime
-├── frontend/
-│   ├── src/
-│   │   ├── components/       # React components
-│   │   ├── pages/            # Page components
-│   │   ├── store/            # Zustand state
-│   │   ├── types/            # TypeScript types
-│   │   └── App.tsx
-│   ├── package.json
-│   └── tailwind.config.js
-└── README.md
-```
-
----
-
+See [the frontend](frontend/README.md) and [the backend](backend/README.md) for component-specific commands.

@@ -1,16 +1,16 @@
 @echo off
-REM Build script for ShodhACode executor Docker image (Windows)
+REM Build script for CodeTest executor Docker image (Windows)
 
-echo Building ShodhACode executor Docker image...
+echo Building CodeTest executor Docker image...
 
 REM Build the Docker image
-docker build -t shodhacode-executor:latest .
+docker build -t codetest-executor:latest .
 
 if %ERRORLEVEL% EQU 0 (
-    echo Successfully built shodhacode-executor:latest
+    echo Successfully built codetest-executor:latest
     echo.
     echo To test the executor image, run:
-    echo   docker run --rm -it shodhacode-executor:latest
+    echo   docker run --rm -it codetest-executor:latest
     echo.
     echo Available languages:
     echo   - Java ^(openjdk-17^)

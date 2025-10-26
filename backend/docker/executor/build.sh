@@ -1,17 +1,17 @@
 #!/bin/bash
 
-# Build script for ShodhACode executor Docker image
+# Build script for CodeTest executor Docker image
 
-echo "Building ShodhACode executor Docker image..."
+echo "Building CodeTest executor Docker image..."
 
 # Build the Docker image
-docker build -t shodhacode-executor:latest .
+docker build -t codetest-executor:latest .
 
 if [ $? -eq 0 ]; then
-    echo "Successfully built shodhacode-executor:latest"
+    echo "Successfully built codetest-executor:latest"
     echo ""
     echo "To test the executor image, run:"
-    echo "  docker run --rm -it shodhacode-executor:latest"
+    echo "  docker run --rm -it codetest-executor:latest"
     echo ""
     echo "Available languages:"
     echo "  - Java (openjdk-17)"

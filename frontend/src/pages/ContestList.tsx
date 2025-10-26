@@ -20,7 +20,7 @@ export default function ContestList() {
     } catch (err: any) {
       console.error('Error loading contests:', err);
       if (err.code === 'ERR_NETWORK') {
-        setError('Cannot connect to server. Please make sure the backend is running on http://localhost:8080');
+        setError('Cannot connect to the CodeTest server. Please try again shortly.');
       } else if (err.response?.status === 404) {
         setError('Contests endpoint not found');
       } else {

@@ -1,51 +1,30 @@
-version: '3.8'
-
 services:
-  # Backend Spring Boot application
+  executor:
+    build: ./backend/docker/executor
+    image: codetest-executor:latest
+    command: ["echo", "CodeTest executor image ready"]
+
   backend:
     build:
       context: ./backend/contest
-      dockerfile: Dockerfile
+      target: local
     ports:
       - "8080:8080"
     environment:
-      - SPRING_PROFILES_ACTIVE=docker
-      - DOCKER_EXECUTION_ENABLED=true
-      - DOCKER_IMAGE_NAME=shodhacode-executor
-      - EXECUTION_TEMP_DIR=/tmp/shodhacode
+      SPRING_PROFILES_ACTIVE: docker
+      EXECUTION_TEMP_DIR: ${CODETEST_EXECUTION_DIR:-/tmp/codetest}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-      - ./temp:/tmp/shodhacode
+      - ${CODETEST_EXECUTION_DIR:-/tmp/codetest}:${CODETEST_EXECUTION_DIR:-/tmp/codetest}
     depends_on:
-      - executor-build
-    networks:
-      - shodhacode-network
+      executor:
+        condition: service_completed_successfully
 
-  # Build the executor image
-  executor-build:
-    build:
-      context: ./backend/docker/executor
-      dockerfile: Dockerfile
-    image: shodhacode-executor:latest
-    command: echo "Executor image built successfully"
-
-  # Frontend React/Next.js application
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    build: ./frontend
     ports:
-      - "3000:3000"
+      - "5173:5173"
     environment:
-      - REACT_APP_API_URL=http://localhost:8080/api
+      VITE_API_URL: http://localhost:8080/api
     depends_on:
       - backend
-    networks:
-      - shodhacode-network
-
-networks:
-  shodhacode-network:
-    driver: bridge
-
-volumes:
-  temp-data:

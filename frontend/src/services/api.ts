@@ -1,7 +1,21 @@
 import axios from 'axios';
 import type { User, Contest, Problem, Submission, SubmissionRequest, SubmissionResponse, ProgrammingLanguage } from '../types';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:8080/api').replace(/\/$/, '');
+export const PUBLIC_DEMO = import.meta.env.VITE_PUBLIC_DEMO === 'true';
+
+function guestToken(): string | undefined {
+  try {
+    return JSON.parse(localStorage.getItem('user') || '{}')?.guestToken;
+  } catch {
+    return undefined;
+  }
+}
+
+export function apiFetch(path: string): Promise<Response> {
+  const token = guestToken();
+  return fetch(API_BASE_URL + path, token ? { headers: { 'X-CodeTest-Guest': token } } : {});
+}
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -10,7 +24,17 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use(config => {
+  const token = guestToken();
+  if (token) config.headers.set('X-CodeTest-Guest', token);
+  return config;
+});
+
 export const userApi = {
+  createGuest: async (): Promise<User> => {
+    const { data } = await api.post('/users/guest');
+    return data;
+  },
   getAllUsers: async (): Promise<User[]> => {
     const { data } = await api.get('/users');
     return data;

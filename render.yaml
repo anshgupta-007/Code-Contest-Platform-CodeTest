@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: codetest-api
+    runtime: docker
+    plan: free
+    rootDir: backend/contest
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: CODETEST_PUBLIC_DEMO
+        value: "true"
+      - key: CODETEST_JUDGE_HOURLY_LIMIT
+        value: "20"
+      - key: CODETEST_ALLOWED_ORIGINS
+        sync: false
+      - key: CODETEST_JUDGE_URL
+        sync: false
+      - key: CODETEST_JUDGE_SECRET
+        sync: false

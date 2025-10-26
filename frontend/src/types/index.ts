@@ -2,7 +2,8 @@ export interface User {
   id: number;
   username: string;
   fullName?: string;
-  email: string;
+  email?: string;
+  guestToken?: string;
   score: number;
   problemsSolved: number;
 }
@@ -14,6 +15,7 @@ export interface Contest {
   startTime: string;
   endTime: string;
   isActive: boolean;
+  problems?: Problem[];
 }
 
 export interface Problem {

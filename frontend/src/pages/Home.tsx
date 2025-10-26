@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Trophy, Code, Calendar, Zap, TrendingUp, ArrowRight, Clock, Users, Target, Award, Star, Flame } from "lucide-react"
+import { Trophy, Code, Calendar, Zap, TrendingUp, Clock, Users, Target, Flame } from "lucide-react"
 import { useEffect, useState } from 'react';
-import { contestApi } from '../services/api';
+import { apiFetch, contestApi } from '../services/api';
 import { useStore } from '../store/useStore';
 
 const Home = ({ user }: { user: any }) => {
@@ -55,7 +55,7 @@ const Home = ({ user }: { user: any }) => {
     if (!user?.id) return;
 
     try {
-      const response = await fetch(`http://localhost:8080/api/users/${user.id}`);
+      const response = await apiFetch(`/users/${user.id}`);
       if (response.ok) {
         const updatedUser = await response.json();
         setCurrentUserData(updatedUser);
@@ -87,7 +87,7 @@ const Home = ({ user }: { user: any }) => {
         const statusMap: { [key: number]: boolean } = {};
         for (const contest of active) {
           try {
-            const response = await fetch(`http://localhost:8080/api/contests/${contest.id}/participants/${user.id}`);
+            const response = await apiFetch(`/contests/${contest.id}/participants/${user.id}`);
             if (response.ok) {
               const joined = await response.json();
               statusMap[contest.id] = joined;

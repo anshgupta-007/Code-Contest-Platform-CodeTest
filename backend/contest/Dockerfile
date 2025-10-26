@@ -1,25 +1,20 @@
-# Build stage
-FROM maven:3.8.7-openjdk-18-slim AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
-COPY pom.xml .
-RUN mvn dependency:go-offline
+COPY pom.xml ./
+RUN mvn -B dependency:go-offline
 COPY src ./src
-RUN mvn clean package -DskipTests
+RUN mvn -B package -DskipTests
 
-# Runtime stage
-FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:17-jre-jammy AS base
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
-
-# Install Docker CLI for container orchestration
-RUN apt-get update && \
-    apt-get install -y docker.io && \
-    rm -rf /var/lib/apt/lists/*
-
-# Create directory for temporary code files
-RUN mkdir -p /tmp/shodhacode && \
-    chmod 777 /tmp/shodhacode
-
 EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-jar", "app.jar"]
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+FROM base AS local
+RUN apt-get update && apt-get install -y --no-install-recommends docker.io && rm -rf /var/lib/apt/lists/*
+
+FROM base AS render
+RUN useradd --system --create-home codetest
+USER codetest
+ENV DOCKER_EXECUTION_ENABLED=false

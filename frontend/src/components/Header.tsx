@@ -23,7 +23,7 @@ export function Header() {
             </div>
             <div className="ml-2">
               <span className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                Shodh-a-Code
+                CodeTest
               </span>
               <div className="text-xs text-zinc-500 font-medium tracking-wide">Master Competitive Programming</div>
             </div>

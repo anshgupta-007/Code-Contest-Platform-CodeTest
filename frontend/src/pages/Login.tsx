@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { userApi } from '../services/api';
-import { Rocket, User, Mail, Lock, UserCircle, Sparkles } from 'lucide-react';
+import { PUBLIC_DEMO, userApi } from '../services/api';
+import { User, Mail, UserCircle, Sparkles } from 'lucide-react';
 
 interface LoginProps {
   setUser: (user: any) => void;
@@ -17,6 +17,21 @@ export default function Login({ setUser }: LoginProps) {
   
   const navigate = useNavigate();
   
+  const startGuestSession = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const guest = await userApi.createGuest();
+      localStorage.setItem('user', JSON.stringify(guest));
+      setUser(guest);
+      navigate('/');
+    } catch {
+      setError('Could not start a guest session. Please try again shortly.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -68,12 +83,23 @@ export default function Login({ setUser }: LoginProps) {
             <Sparkles className="h-10 w-10 text-white" />
           </div>
           <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
-            Shodh-a-Code
+            CodeTest
           </h1>
           <p className="text-slate-400 mt-2">Real-time Coding Contest Platform</p>
         </div>
 
-        {/* Login/Register Form */}
+        {PUBLIC_DEMO ? (
+          <div className="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-8 text-center">
+            <h2 className="text-2xl font-bold text-white mb-3">Try CodeTest</h2>
+            <p className="text-slate-300 mb-6">Join a demo contest and test your solutions with a temporary guest session.</p>
+            {error && <p role="alert" className="text-red-400 mb-4">{error}</p>}
+            <button type="button" onClick={startGuestSession} disabled={loading}
+              className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-semibold disabled:opacity-50">
+              {loading ? 'Starting session…' : 'Continue as guest'}
+            </button>
+          </div>
+        ) : (
+          <>
         <div className="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-8">
           <h2 className="text-2xl font-bold text-white mb-6 text-center">
             {isRegister ? 'Create Account' : 'Welcome Back'}
@@ -175,10 +201,12 @@ export default function Login({ setUser }: LoginProps) {
           <div className="mt-4 text-center">
             <div className="inline-block px-4 py-2 bg-slate-800/50 border border-slate-700 rounded-lg">
               <p className="text-slate-400 text-sm">
-                💡 Demo: Use any username to login
+                Local demo accounts include ansh and ojasvi.
               </p>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

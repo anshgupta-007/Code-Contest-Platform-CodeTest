@@ -1,3 +1,4 @@
+import { apiFetch } from '../services/api';
 import { useState, useEffect } from 'react';
 import { Trophy, Medal, Award, User } from 'lucide-react';
 
@@ -28,7 +29,7 @@ export default function Leaderboard({ contestId }: LeaderboardProps) {
 
   const loadLeaderboard = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/contests/${contestId}/leaderboard`);
+      const response = await apiFetch(`/contests/${contestId}/leaderboard`);
       if (response.ok) {
         const data = await response.json();
         setEntries(data);
