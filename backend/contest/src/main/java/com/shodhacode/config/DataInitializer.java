@@ -30,7 +30,7 @@ public class DataInitializer {
             User user1 = new User();
             user1.setUsername("ansh");
             user1.setEmail("ansh@gmail.com");
-            user1.setFullName("Aayush Shukla");
+            user1.setFullName("Ansh Gupta");
             user1.setScore(125); // Global score from ended contest
             user1.setProblemsSolved(2); // two problems
             userRepository.save(user1);
@@ -38,7 +38,7 @@ public class DataInitializer {
             User user2 = new User();
             user2.setUsername("ojasvi");
             user2.setEmail("ojasvi@gmail.com");
-            user2.setFullName("Abhi Arora");
+            user2.setFullName("Ojasvi Goyal");
             user2.setScore(75);
             user2.setProblemsSolved(1);
             userRepository.save(user2);
@@ -46,23 +46,23 @@ public class DataInitializer {
             User user3 = new User();
             user3.setUsername("sagarika");
             user3.setEmail("sagarika@gmail.com");
-            user3.setFullName("Tushar Agarwal");
+            user3.setFullName("Sagarika Wers");
             user3.setScore(50);
             user3.setProblemsSolved(1);
             userRepository.save(user3);
 
             User user4 = new User();
-            user4.setUsername("jyoti");
-            user4.setEmail("jyoti@gmail.com");
-            user4.setFullName("Aditya Chaudhary");
+            user4.setUsername("aman");
+            user4.setEmail("aman@gmail.com");
+            user4.setFullName("Aman Agrawal");
             user4.setScore(0); // No successful submissions
             user4.setProblemsSolved(0);
             userRepository.save(user4);
 
-            // ============= SECOND ACTIVE CONTEST =============
+            // ============= FIRST ACTIVE CONTEST =============
             Contest oldContest = new Contest();
-            oldContest.setTitle("Algo Sprint #1");
-            oldContest.setDescription("A compact sprint with core algorithmic tasks to warm up your skills.");
+            oldContest.setTitle("Daily Challenge #1");
+            oldContest.setDescription("Short daily problems to practice algorithms and data structures.");
             oldContest.setStartTime(LocalDateTime.now().minusHours(2));
             oldContest.setEndTime(LocalDateTime.now().plusDays(1));
             oldContest.setIsActive(true);
@@ -245,10 +245,10 @@ public class DataInitializer {
             old3_t5.setProblem(savedOldProblem3);
             testCaseRepository.save(old3_t5);
 
-            // ============= NEW CONTEST (ACTIVE) =============
+            // ============= SECOND ACTIVE CONTEST =============
             Contest activeContest = new Contest();
-            activeContest.setTitle("Weekly Marathon #2");
-            activeContest.setDescription("A longer weekly marathon with mixed-difficulty algorithmic problems.");
+            activeContest.setTitle("Weekly Coding Challenge #2");
+            activeContest.setDescription("A longer weekly contest with mixed-difficulty algorithmic problems.");
             activeContest.setStartTime(LocalDateTime.now().minusHours(1));
             activeContest.setEndTime(LocalDateTime.now().plusDays(2));
             activeContest.setIsActive(true);
@@ -431,9 +431,9 @@ public class DataInitializer {
             active3_t5.setProblem(savedProblem3);
             testCaseRepository.save(active3_t5);
 
-            // ============= ENDED CONTEST =============
+            // ============= PAST (ENDED) CONTEST =============
             Contest endedContest = new Contest();
-            endedContest.setTitle("Autumn Coding Cup");
+            endedContest.setTitle("Past Challenge #1");
             endedContest.setDescription("A past contest — view-only for practice and leaderboard reference.");
             endedContest.setStartTime(LocalDateTime.now().minusDays(7));
             endedContest.setEndTime(LocalDateTime.now().minusDays(2)); // Ended 2 days ago
@@ -666,10 +666,10 @@ public class DataInitializer {
             log.info("  - Active contest 2: {} with 3 problems", savedActiveContest.getTitle());
             log.info("  - Ended contest: {} with 2 problems and 4 participants", savedEndedContest.getTitle());
             log.info("Created {} users with global scores:", 4);
-            log.info("  - ansh (Aayush Shukla): 125 points, 2 problems solved");
-            log.info("  - ojasvi (Abhi Arora): 75 points, 1 problem solved");
-            log.info("  - sagarika (Tushar Agarwal): 50 points, 1 problem solved");
-            log.info("  - jyoti (Aditya Chaudhary): 0 points, 0 problems solved");
+            log.info("  - ansh (Ansh Gupta): 125 points, 2 problems solved");
+            log.info("  - ojasvi (Ojasvi Goyal): 75 points, 1 problem solved");
+            log.info("  - sagarika (Sagarika wats): 50 points, 1 problem solved");
+            log.info("  - aman (Aman Agrawal): 0 points, 0 problems solved");
             log.info("Created {} problems total", 8);
             log.info("Created {} test cases total", 40);
             log.info("Created leaderboard for ended contest:");
