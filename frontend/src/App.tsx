@@ -1,23 +1,53 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { isAxiosError } from 'axios';
 import Layout from './components/Layout';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Contest from './pages/Contest';
 import ContestList from './pages/ContestList';
 import Problem from './pages/Problem';
+import { PUBLIC_DEMO, userApi } from './services/api';
+import type { User } from './types';
 
 function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Check if user is logged in (from localStorage)
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
+    let active = true;
+
+    async function restoreSession() {
+      let storedUser: User | null;
+      try {
+        storedUser = JSON.parse(localStorage.getItem('user') || 'null');
+      } catch {
+        storedUser = null;
+      }
+
+      if (PUBLIC_DEMO && storedUser) {
+        if (!storedUser.guestToken) {
+          storedUser = null;
+        } else {
+          try {
+            await userApi.getUser(storedUser.id);
+          } catch (error) {
+            if (isAxiosError(error) && [403, 404].includes(error.response?.status ?? 0)) {
+              storedUser = null;
+            }
+          }
+        }
+      }
+
+      if (active) {
+        if (!storedUser) localStorage.removeItem('user');
+        setUser(storedUser);
+        setLoading(false);
+      }
     }
-    setLoading(false);
+
+    void restoreSession();
+    return () => { active = false; };
   }, []);
 
   // Protected Route Component
