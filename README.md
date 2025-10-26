@@ -110,7 +110,7 @@ Ensure you have the following installed:
 
 ### Step 1: Clone Repository
 ```bash
-git clone https://github.com/yourusername/shodh-a-code.git
+git clone https://github.com/anshgupta-007/Shodh-Code-Platform
 cd shodh-a-code
 ```
 
