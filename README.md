@@ -135,10 +135,10 @@ cd frontend
 npm install
 npm run dev
 ```
-Frontend runs on `http://localhost:5177`
+Frontend runs on `http://localhost:5173`
 
 ### Step 5: Access Application
-1. Open browser to `http://localhost:5177`
+1. Open browser to `http://localhost:5173`
 2. Enter any username to login (e.g., "ansh", "ojasvi", or create your own)
 3. Start solving problems! 🎉
 
