@@ -245,7 +245,7 @@ public class CodeExecutorService {
         }
         if (!dockerDebugMode) command.add("--rm");
         command.addAll(List.of(dockerImageName, "/bin/bash", "-c",
-                "ulimit -f 4; timeout -k 1s " + test.getTimeLimit() / 1000.0 + "s " + getRunCommand(language, fileName)));
+                "ulimit -f 8192; timeout -k 1s " + test.getTimeLimit() / 1000.0 + "s " + getRunCommand(language, fileName)));
 
         Path input = workDir.resolve("stdin.txt");
         Path output = workDir.resolve("stdout.txt");

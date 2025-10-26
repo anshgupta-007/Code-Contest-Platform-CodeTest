@@ -24,15 +24,15 @@ function validJob(job) {
       Number.isInteger(test.timeLimitMs) && test.timeLimitMs >= 100 && test.timeLimitMs <= 10_000);
 }
 
-async function execute(sandbox, command, timeLimitMs, input) {
+async function execute(sandbox, command, timeLimitMs, input, maxFileBlocks = 4) {
   await sandbox.writeFiles([{ path: 'input.txt', content: Buffer.from(input) }]);
   const start = Date.now();
   const run = await sandbox.runCommand({
     cmd: 'bash',
     args: [
       '-c',
-      'ulimit -f 4; timeout --kill-after=1s "$1" "${@:2}" < input.txt > stdout.txt 2> stderr.txt',
-      'codetest', `${timeLimitMs / 1000}s`, ...command,
+      'ulimit -f "$1"; timeout --kill-after=1s "$2" "${@:3}" < input.txt > stdout.txt 2> stderr.txt',
+      'codetest', String(maxFileBlocks), `${timeLimitMs / 1000}s`, ...command,
     ],
   });
   const elapsedMs = Date.now() - start;
@@ -66,7 +66,7 @@ async function judge(job) {
     }
     await sandbox.writeFiles([{ path: runner.file, content: Buffer.from(job.code) }]);
     if (runner.compile) {
-      const result = await execute(sandbox, runner.compile, 12_000, '');
+      const result = await execute(sandbox, runner.compile, 12_000, '', 8192);
       if (result.status !== 'OK') {
         return { cases: job.tests.map(() => ({ ...result, status: 'COMPILATION_ERROR' })) };
       }

@@ -18,3 +18,4 @@ FROM base AS render
 RUN useradd --system --create-home codetest
 USER codetest
 ENV DOCKER_EXECUTION_ENABLED=false
+ENV JAVA_TOOL_OPTIONS="-XX:ActiveProcessorCount=1 -XX:TieredStopAtLevel=1 -XX:+UseSerialGC"

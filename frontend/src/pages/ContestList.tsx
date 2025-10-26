@@ -88,7 +88,7 @@ export default function ContestList() {
         <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
           Programming Contests
         </h1>
-        <p className="text-xl text-slate-300">Compete, Learn, and Win Amazing Prizes!</p>
+        <p className="text-xl text-slate-300">Join a contest, solve problems, and compare scores.</p>
       </div>
       
       <div className="grid gap-6">

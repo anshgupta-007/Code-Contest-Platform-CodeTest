@@ -45,6 +45,6 @@ The API queues each submission. The judge runs the selected cases, and the API c
 3. Generate a shared random secret and add it as `CODETEST_JUDGE_SECRET` on both services. Enable Vercel OIDC for the sandbox function.
 4. On Render, set `CODETEST_ALLOWED_ORIGINS` to the Vercel site origin and `CODETEST_JUDGE_URL` to its full `/api/judge` URL. Use the production Vercel domain for both values.
 
-Guests can test the app without providing an email address. Guest sessions, submissions, and scores reset when the Render service restarts. The hosted demo uses a bounded queue and an hourly execution limit. Java and C++ install compiler dependencies before their first command in a new sandbox. For faster startup, set `CODETEST_TOOLCHAIN_SNAPSHOT_ID` on Vercel to a sandbox snapshot containing both compilers.
+Guests can test the app without providing an email address. Guest sessions, submissions, and scores reset when the Render service restarts. The first visit after inactivity can take longer while the free Render service starts. The hosted demo uses a bounded queue and an hourly execution limit. Java and C++ install compiler dependencies before their first command in a new sandbox. For faster startup, set `CODETEST_TOOLCHAIN_SNAPSHOT_ID` on Vercel to a sandbox snapshot containing both compilers.
 
 See [the frontend](frontend/README.md) and [the backend](backend/README.md) for component-specific commands.
