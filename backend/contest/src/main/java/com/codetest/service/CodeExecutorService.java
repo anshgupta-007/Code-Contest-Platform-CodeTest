@@ -5,10 +5,10 @@ import com.codetest.entity.*;
 import com.codetest.repository.SubmissionRepository;
 import com.codetest.repository.ProblemRepository;
 import com.codetest.repository.ContestParticipantRepository;
-import com.codetest.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.beans.factory.annotation.Value;
 import jakarta.annotation.PostConstruct;
 
@@ -28,7 +28,6 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.Comparator;
 import com.codetest.service.RemoteJudgeService.CaseResult;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -39,7 +38,7 @@ public class CodeExecutorService {
     private final RemoteJudgeService remoteJudge;
     private final ProblemRepository problemRepository;
     private final ContestParticipantRepository contestParticipantRepository;
-    private final UserRepository userRepository;
+    private final TransactionTemplate transactions;
 
     @Value("${docker.execution.enabled:false}")
     private boolean dockerEnabled;
@@ -138,10 +137,12 @@ public class CodeExecutorService {
                     ? remoteJudge.evaluate(submission, tests)
                     : runLocally(submission, tests);
             score(submission, tests, results);
-            submissionRepository.save(submission);
-            if (!submission.getIsTestRun()) {
-                updateContestParticipantScore(submission);
-            }
+            transactions.executeWithoutResult(transaction -> {
+                Submission managed = submissionRepository.save(submission);
+                if (!managed.getIsTestRun()) {
+                    updateContestParticipantScore(managed);
+                }
+            });
         } catch (Exception error) {
             if (error instanceof InterruptedException) Thread.currentThread().interrupt();
             log.warn("Evaluation failed for submission {}", submission.getId(), error);
@@ -281,111 +282,48 @@ public class CodeExecutorService {
     }
 
     private void updateUserGlobalScore(User user) {
-        try {
-            log.debug("Updating global score for user {} (ID: {})", user.getUsername(), user.getId());
-            // Get all contest participations for this user
-            List<ContestParticipant> participations = contestParticipantRepository.findByUserId(user.getId());
+        List<ContestParticipant> participations = contestParticipantRepository.findByUserId(user.getId());
+        int totalScore = 0;
+        Set<Long> solvedProblems = new HashSet<>();
 
-            // Calculate total score and unique problems solved across all contests
-            int totalGlobalScore = 0;
-            Set<Long> uniqueProblemsSolved = new HashSet<>();
-
-            for (ContestParticipant participation : participations) {
-                totalGlobalScore += (participation.getScore() != null ? participation.getScore() : 0);
-
-                // Get problems solved in this contest
-                Contest contest = participation.getContest();
-                if (contest != null) {
-                    List<Submission> acceptedSubmissions = submissionRepository
-                        .findByUserIdAndContestId(user.getId(), contest.getId())
-                        .stream()
-                        .filter(s -> !s.getIsTestRun() &&
-                                    (s.getStatus() == SubmissionStatus.ACCEPTED ||
-                                     s.getStatus() == SubmissionStatus.PARTIALLY_ACCEPTED) &&
-                                    s.getScore() != null && s.getScore() > 0)
-                        .collect(Collectors.toList());
-
-                    for (Submission s : acceptedSubmissions) {
-                        uniqueProblemsSolved.add(s.getProblem().getId());
-                    }
-                }
-            }
-
-            // Update user's global score
-            user.setScore(totalGlobalScore);
-            user.setProblemsSolved(uniqueProblemsSolved.size());
-            userRepository.save(user);
-
-            log.info("Updated user global score: User {} - Total Score: {}, Unique Problems Solved: {}",
-                user.getUsername(), totalGlobalScore, uniqueProblemsSolved.size());
-
-        } catch (Exception e) {
-            log.error("Failed to update user global score: {}", e.getMessage());
+        for (ContestParticipant participation : participations) {
+            totalScore += participation.getScore() == null ? 0 : participation.getScore();
+            submissionRepository.findByUserIdAndContestId(user.getId(), participation.getContest().getId())
+                    .stream()
+                    .filter(this::isScoredSubmission)
+                    .map(submission -> submission.getProblem().getId())
+                    .forEach(solvedProblems::add);
         }
+
+        user.setScore(totalScore);
+        user.setProblemsSolved(solvedProblems.size());
+    }
+
+    private boolean isScoredSubmission(Submission submission) {
+        return !submission.getIsTestRun() && submission.getScore() != null && submission.getScore() > 0
+                && (submission.getStatus() == SubmissionStatus.ACCEPTED
+                    || submission.getStatus() == SubmissionStatus.PARTIALLY_ACCEPTED);
     }
 
     private void updateContestParticipantScore(Submission submission) {
-        // Only update scores for accepted or partially accepted submissions
-        if (submission.getStatus() != SubmissionStatus.ACCEPTED &&
-            submission.getStatus() != SubmissionStatus.PARTIALLY_ACCEPTED) {
+        if (!isScoredSubmission(submission) || submission.getProblem().getContest() == null) {
             return;
         }
 
-        try {
-            // Get the contest from the problem
-            Contest contest = submission.getProblem().getContest();
-            if (contest == null) {
-                log.debug("No contest associated with problem {}", submission.getProblem().getId());
-                return;
-            }
-
-            // Find the contest participant
-            contestParticipantRepository.findByUserIdAndContestId(
-                submission.getUser().getId(),
-                contest.getId()
-            ).ifPresent(participant -> {
-                // Get all accepted/partially accepted submissions for this user in this contest (excluding test runs)
-                List<Submission> userContestSubmissions = submissionRepository
-                    .findByUserIdAndContestId(submission.getUser().getId(), contest.getId())
+        User user = submission.getUser();
+        Long contestId = submission.getProblem().getContest().getId();
+        contestParticipantRepository.findByUserIdAndContestId(user.getId(), contestId).ifPresent(participant -> {
+            Map<Long, Integer> bestScores = new HashMap<>();
+            submissionRepository.findByUserIdAndContestId(user.getId(), contestId)
                     .stream()
-                    .filter(s -> !s.getIsTestRun() &&
-                                (s.getStatus() == SubmissionStatus.ACCEPTED ||
-                                 s.getStatus() == SubmissionStatus.PARTIALLY_ACCEPTED))
-                    .collect(Collectors.toList());
+                    .filter(this::isScoredSubmission)
+                    .forEach(candidate -> bestScores.merge(candidate.getProblem().getId(), candidate.getScore(), Math::max));
 
-                // Calculate total score (best score per problem)
-                Map<Long, Integer> bestScorePerProblem = new HashMap<>();
-                for (Submission s : userContestSubmissions) {
-                    Long problemId = s.getProblem().getId();
-                    int currentScore = s.getScore() != null ? s.getScore() : 0;
-                    bestScorePerProblem.merge(problemId, currentScore, Math::max);
-                }
-
-                int totalScore = bestScorePerProblem.values().stream()
-                    .mapToInt(Integer::intValue)
-                    .sum();
-                int problemsSolved = (int) bestScorePerProblem.entrySet().stream()
-                    .filter(entry -> entry.getValue() > 0)
-                    .count();
-
-                // Update participant scores
-                participant.setScore(totalScore);
-                participant.setProblemsSolved(problemsSolved);
-                contestParticipantRepository.save(participant);
-
-                log.info("Updated contest participant score: User {} in Contest {} - Score: {}, Problems: {}",
-                    submission.getUser().getUsername(), contest.getTitle(), totalScore, problemsSolved);
-
-                // Update user's global score (sum of all contest scores)
-                updateUserGlobalScore(submission.getUser());
-            });
-
-        } catch (Exception e) {
-            log.error("Failed to update contest participant score: {}", e.getMessage());
-            // Don't fail the submission if score update fails
-        }
+            participant.setScore(bestScores.values().stream().mapToInt(Integer::intValue).sum());
+            participant.setProblemsSolved(bestScores.size());
+            updateUserGlobalScore(participant.getUser());
+        });
     }
-
 
     private String getFileName(ProgrammingLanguage language) {
         switch (language) {
