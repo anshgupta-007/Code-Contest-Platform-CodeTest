@@ -2,6 +2,8 @@
 
 CodeTest is a competitive programming platform for timed contests. Join a contest, solve problems in the browser, and see how your submissions rank on the leaderboard.
 
+[Open the live CodeTest demo](https://codetest-anshgupta.vercel.app/) · [API health](https://codetest-anshgupta-api.onrender.com/api/health)
+
 ## What you can do
 
 - Browse active and past contests and join an active contest.
@@ -22,7 +24,7 @@ docker compose up --build
 
 Open [the frontend](http://localhost:5173) and enter `ansh` to use a seeded local account. The [API health endpoint](http://localhost:8080/api/health) returns `{"status":"UP"}` once the backend starts. Stop the services with `docker compose down`.
 
-For development without Compose, build the executor image with `docker build -t codetest-executor backend/docker/executor`, then run the backend with `./mvnw spring-boot:run` from `backend/contest` and the frontend with `npm ci` followed by `npm run dev` from `frontend`. This path requires JDK 17, Node.js 22.12 or later, and a local Docker daemon.
+For development without Compose, build the executor image with `docker build -t codetest-executor backend/docker/executor`, then run the backend with `./mvnw spring-boot:run` from `backend/contest` and the frontend with `npm ci` followed by `npm run dev` from `frontend`. This path requires JDK 17, Node.js 24, and a local Docker daemon.
 
 ## Architecture
 
